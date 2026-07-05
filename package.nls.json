@@ -1,0 +1,11 @@
+{
+  "extension.description": "Display Google Cloud billing status (current month/year) in the status bar. Check details for last month and last 3 months in the tooltip. *Only for data after activation.",
+  "command.refresh": "Google Cloud Billing: Refresh Now",
+  "command.menu": "Google Cloud Billing: Show Menu",
+  "command.openConsole": "Google Cloud Billing: Go to Google Cloud Console",
+  "command.showLogs": "Google Cloud Billing: Show Logs",
+  "config.refreshIntervalMinutes": "Refresh interval (minutes).",
+  "config.monthlyBudget": "Monthly budget (Currency unit, e.g. USD/JPY). Set to 0 to disable alerts.",
+  "config.language": "Language to use for the extension UI.",
+  "config.skipSslVerification": "Skip SSL certificate verification. USE AT YOUR OWN RISK."
+}

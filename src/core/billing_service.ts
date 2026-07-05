@@ -3,10 +3,13 @@
  * Cloud Billing Export to BigQuery のテーブルを直接クエリする。
  */
 
+import { existsSync } from "fs";
 import { GoogleAuth } from "google-auth-library";
-import { ProjectConfig } from "./config";
+import { buildAggregateQuery } from "./billing_query";
 import { getInvoiceMonths } from "./date_utils";
 import { Logger } from "./logger";
+import { expandPath } from "./path_utils";
+import { ProjectConfig } from "./project_config";
 
 export interface BillingCost {
   currency: string;
@@ -64,10 +67,29 @@ export class BillingService {
     this.auth = this.createAuth();
   }
 
+  /**
+   * credentialsPath 指定時、ファイルの存在を事前確認する。
+   * 不在のまま GoogleAuth に渡すと分かりにくいエラーになるため、
+   * auth_error が credentials_file_missing と判定できる明示的なメッセージで投げる。
+   */
+  private assertCredentialsFileExists(): void {
+    if (!this.project.credentialsPath) return;
+    const expanded = expandPath(this.project.credentialsPath);
+    if (!existsSync(expanded)) {
+      throw new Error(`Credentials file not found: ${expanded}`);
+    }
+  }
+
   private createAuth(): GoogleAuth {
+    // credentialsPath にはサービスアカウント JSON または ADC ファイル
+    // (application_default_credentials.json) を指定できる。VS Code 設定値は
+    // ~ を自動展開しないため expandPath で展開してから keyFilename に渡す。
+    const keyFilename = this.project.credentialsPath
+      ? expandPath(this.project.credentialsPath)
+      : undefined;
     return new GoogleAuth({
       scopes: ["https://www.googleapis.com/auth/cloud-platform"],
-      ...(this.project.credentialsPath ? { keyFilename: this.project.credentialsPath } : {}),
+      ...(keyFilename ? { keyFilename } : {}),
     });
   }
 
@@ -76,11 +98,17 @@ export class BillingService {
    * Cloud Billing Export to BigQuery の前提 (invoice.month = "YYYYMM" 形式) に従う。
    */
   async fetchCurrentMonthCost(): Promise<BillingCost> {
+    this.assertCredentialsFileExists();
     const client = await this.auth.getClient();
     const tableName = await this.discoverBillingTableName(client);
     const months = getInvoiceMonths();
 
-    const query = this.buildAggregateQuery(tableName, months);
+    const query = buildAggregateQuery(
+      this.project.projectId,
+      this.project.datasetId,
+      tableName,
+      months,
+    );
     const url = `https://bigquery.googleapis.com/bigquery/v2/projects/${this.project.projectId}/queries`;
 
     const response = await client.request<BigQueryQueryResponse>({
@@ -124,26 +152,6 @@ export class BillingService {
     this.cachedTableName = billingTable.tableReference.tableId;
     this.logger.info(`Discovered billing table: ${this.project.projectId}.${this.cachedTableName}`);
     return this.cachedTableName;
-  }
-
-  private buildAggregateQuery(tableName: string, m: ReturnType<typeof getInvoiceMonths>): string {
-    // cost + credits.amount を1行で表すサブクエリを共通化する
-    const netCost = `(cost + (SELECT IFNULL(SUM(amount), 0) FROM UNNEST(credits)))`;
-    const table = `\`${this.project.projectId}.${this.project.datasetId}.${tableName}\``;
-
-    return `
-      SELECT
-        SUM(CASE WHEN invoice.month = '${m.current}' THEN ${netCost} ELSE 0 END) AS monthly_cost,
-        SUM(CASE WHEN invoice.month = '${m.last}' THEN ${netCost} ELSE 0 END) AS last_month_cost,
-        SUM(CASE WHEN invoice.month >= '${m.threeMonthsAgo}' AND invoice.month <= '${m.current}' THEN ${netCost} ELSE 0 END) AS last_3months_cost,
-        SUM(CASE WHEN invoice.month LIKE '${m.currentYear}%' THEN ${netCost} ELSE 0 END) AS yearly_cost,
-        currency,
-        SUM(CASE WHEN invoice.month = '${m.current}' THEN cost ELSE 0 END) AS monthly_cost_before_credits,
-        SUM(CASE WHEN invoice.month = '${m.current}' THEN (SELECT IFNULL(SUM(amount), 0) FROM UNNEST(credits)) ELSE 0 END) AS monthly_credits
-      FROM ${table}
-      GROUP BY currency
-      LIMIT 1
-    `;
   }
 
   private parseRow(row: BigQueryRow | undefined): BillingCost {

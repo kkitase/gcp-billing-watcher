@@ -247,7 +247,11 @@ function maybeNotifyAuthError(kind: AuthErrorKind, language: ExtensionConfig["la
 
   const labels = getLabels(language);
   const message =
-    kind === "reauth_required" ? labels.authNotificationReauth : labels.authNotificationMissing;
+    kind === "reauth_required"
+      ? labels.authNotificationReauth
+      : kind === "credentials_file_missing"
+        ? labels.authNotificationFileMissing
+        : labels.authNotificationMissing;
   void showAuthErrorNotification(message);
 }
 

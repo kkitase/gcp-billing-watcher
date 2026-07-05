@@ -2,6 +2,17 @@
 
 All notable changes to the "Google Cloud Billing Watcher" extension will be documented in this file.
 
+## [0.6.0] - 2026-07-05
+
+### Added
+- マルチアカウント対応: プロジェクトごとに `credentialsPath` で ADC ファイル（例: `~/.config/gcloud-personal/application_default_credentials.json`）を指定できるようにし、異なる Google アカウントに属するプロジェクトを同時に監視可能に
+  - `credentialsPath` の先頭 `~` をホームディレクトリに展開するように変更（VS Code 設定値は `~` を自動展開しないため）
+  - 指定した認証ファイルが存在しない場合を検知し、設定パスの確認を促す通知を追加（`credentials_file_missing`）
+  - README / README_ja に複数アカウント設定のガイド（`gcpBilling.projects` の設定例）を追加
+
+### Fixed
+- `.gitignore` の `*.json` が広すぎたため、`package-lock.json` / `package.nls.json` / `package.nls.ja.json` が Git 追跡から漏れていた問題を修正（認証情報 JSON を対象にした具体的なパターンに置き換え、3ファイルを追跡に追加）
+
 ## [0.5.0] - 2026-04-25
 
 ### Added

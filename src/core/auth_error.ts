@@ -6,6 +6,7 @@
 export type AuthErrorKind =
   | "reauth_required" // RAPT 失効。`gcloud auth application-default login` で再認証が必要
   | "credentials_missing" // ADC が存在しない／期限切れトークンのリフレッシュ失敗
+  | "credentials_file_missing" // credentialsPath で指定したファイルが存在しない（設定ミス）
   | null;
 
 /**
@@ -16,6 +17,11 @@ export type AuthErrorKind =
 export function classifyAuthError(error: unknown): AuthErrorKind {
   const text = extractText(error).toLowerCase();
   if (!text) return null;
+
+  // credentialsPath の指定ミス（最も具体的なので先に判定する）
+  if (text.includes("credentials file not found")) {
+    return "credentials_file_missing";
+  }
 
   // RAPT 失効: 組織ポリシーの再認証要求 (Reauth) によるもの
   if (

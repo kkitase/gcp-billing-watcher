@@ -55,10 +55,37 @@ Add one or more projects to `gcpBilling.projects` in your `settings.json`:
 |---|---|---|---|
 | `projectId` | ✅ | - | GCP project ID where billing is exported. |
 | `datasetId` | | `billing_export` | BigQuery dataset name. |
-| `credentialsPath` | | (uses ADC) | Path to a service account JSON key file. |
+| `credentialsPath` | | (uses ADC) | Path to a service account JSON key, **or an ADC file** to pin this project to a specific account (e.g. `~/.config/gcloud-personal/application_default_credentials.json`). `~` is expanded. |
 | `label` | | `projectId` | Display name shown in the tooltip breakdown. |
 
 If the extension launches with no project configured, a warning will appear with a "Set up" button that opens a project picker (powered by `gcloud projects list`).
+
+### Monitoring projects across multiple accounts
+
+To watch projects that belong to **different Google accounts** (e.g. work and personal) at the same time, set `credentialsPath` per project to that account's ADC file. Create the ADC for each account in advance (switch `CLOUDSDK_CONFIG` first if you keep separate gcloud configs):
+
+```bash
+gcloud auth application-default login
+```
+
+```jsonc
+{
+  "gcpBilling.projects": [
+    {
+      "projectId": "work-project",
+      "credentialsPath": "~/.config/gcloud/application_default_credentials.json",
+      "label": "Work"
+    },
+    {
+      "projectId": "personal-project",
+      "credentialsPath": "~/.config/gcloud-personal/application_default_credentials.json",
+      "label": "Personal"
+    }
+  ]
+}
+```
+
+If `credentialsPath` is omitted, the default ADC (`CLOUDSDK_CONFIG` or `~/.config/gcloud`) is used — fine when every project uses the same account. Without it, projects from other accounts fail to authenticate and the status bar keeps showing "Auth Required".
 
 ---
 

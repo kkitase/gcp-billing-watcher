@@ -18,6 +18,23 @@ describe("classifyAuthError", () => {
     expect(classifyAuthError("invalid_grant")).toBe("credentials_missing");
   });
 
+  it("認証ファイル不在を credentials_file_missing に分類する", () => {
+    expect(
+      classifyAuthError("Credentials file not found: /home/u/.config/gcloud/adc.json"),
+    ).toBe("credentials_file_missing");
+    expect(
+      classifyAuthError(new Error("Credentials file not found: /x/adc.json")),
+    ).toBe("credentials_file_missing");
+  });
+
+  it("ファイル不在は credentials_missing より優先される", () => {
+    expect(
+      classifyAuthError(
+        "Credentials file not found: /x. Could not load the default credentials",
+      ),
+    ).toBe("credentials_file_missing");
+  });
+
   it("Error オブジェクトのメッセージからも分類できる", () => {
     expect(classifyAuthError(new Error("invalid_rapt"))).toBe("reauth_required");
   });

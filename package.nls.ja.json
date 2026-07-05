@@ -1,0 +1,11 @@
+{
+  "extension.description": "Google Cloud 課金状況（当月・年間など）をリアルタイムに表示する拡張機能です。ツールチップで先月・過去3ヶ月も確認可能。※有効化以降のデータのみ",
+  "command.refresh": "Google Cloud Billing: 今すぐ更新",
+  "command.menu": "Google Cloud Billing: メニューを表示",
+  "command.openConsole": "Google Cloud Billing: Google Cloud コンソールを開く",
+  "command.showLogs": "Google Cloud Billing: ログを表示",
+  "config.refreshIntervalMinutes": "更新間隔（分）。",
+  "config.monthlyBudget": "当月の予算（設定通貨単位。例: USD, JPY）。0 の場合はアラート機能が無効になります。",
+  "config.language": "拡張機能 UI で使用する言語。",
+  "config.skipSslVerification": "SSL 証明書の検証をスキップします。自己責任で使用してください。"
+}

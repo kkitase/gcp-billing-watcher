@@ -53,10 +53,37 @@ gcloud config set project <your-project-id>
 |---|---|---|---|
 | `projectId` | ✅ | - | 課金エクスポート先の GCP プロジェクト ID |
 | `datasetId` | | `billing_export` | BigQuery のデータセット名 |
-| `credentialsPath` | | （ADC を使用） | サービスアカウント JSON のパス |
+| `credentialsPath` | | （ADC を使用） | サービスアカウント JSON、**または ADC ファイル**のパス。アカウント別に指定可（例: `~/.config/gcloud-personal/application_default_credentials.json`）。`~` は展開されます。 |
 | `label` | | `projectId` | Tooltip 内訳に表示される名前 |
 
 プロジェクト未設定で起動すると警告が表示され、「設定する」を押すと `gcloud projects list` から QuickPick で選択できます。
+
+### 複数アカウントのプロジェクトを監視する
+
+**異なる Google アカウント**（例: 会社用と個人用）にまたがるプロジェクトを同時に監視する場合は、プロジェクトごとに `credentialsPath` でそのアカウントの ADC ファイルを指定します。各アカウントの ADC を事前に作成しておきます（`gcloud` の config を使い分けている場合は `CLOUDSDK_CONFIG` を切り替えてから実行）：
+
+```bash
+gcloud auth application-default login
+```
+
+```jsonc
+{
+  "gcpBilling.projects": [
+    {
+      "projectId": "work-project",
+      "credentialsPath": "~/.config/gcloud/application_default_credentials.json",
+      "label": "会社"
+    },
+    {
+      "projectId": "personal-project",
+      "credentialsPath": "~/.config/gcloud-personal/application_default_credentials.json",
+      "label": "個人"
+    }
+  ]
+}
+```
+
+`credentialsPath` を省略するとデフォルトの ADC（環境変数 `CLOUDSDK_CONFIG` または `~/.config/gcloud`）が使われます。すべてのプロジェクトが同一アカウントなら省略で構いません。指定しないと別アカウントのプロジェクトは認証に失敗し、ステータスバーが「認証が必要」のままになります。
 
 ---
 

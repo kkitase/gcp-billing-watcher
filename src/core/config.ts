@@ -1,19 +1,16 @@
 /**
- * 拡張機能の設定読み込み。
+ * 拡張機能の設定読み込み（vscode 依存）。
  * VS Code の WorkspaceConfiguration を単一の型付き ExtensionConfig に正規化する。
+ * 正規化・比較などの純粋ロジックは project_config.ts に置く。
  */
 
 import * as vscode from "vscode";
+import { DEFAULT_DATASET_ID, ProjectConfig, parseProjects } from "./project_config";
 
 export type Language = "auto" | "en" | "ja";
 
-export interface ProjectConfig {
-  projectId: string;
-  datasetId: string;
-  credentialsPath?: string;
-  /** 表示用ラベル。未指定なら projectId をそのまま使う。 */
-  label: string;
-}
+export { DEFAULT_DATASET_ID, projectsEqual } from "./project_config";
+export type { ProjectConfig } from "./project_config";
 
 export interface ExtensionConfig {
   projects: ProjectConfig[];
@@ -24,14 +21,13 @@ export interface ExtensionConfig {
 }
 
 const CONFIG_SECTION = "gcpBilling";
-const DEFAULT_DATASET_ID = "billing_export";
 const DEFAULT_REFRESH_MINUTES = 30;
 const MIN_REFRESH_MINUTES = 5;
 
 export function loadConfig(): ExtensionConfig {
   const raw = vscode.workspace.getConfiguration(CONFIG_SECTION);
 
-  const projects = normalizeProjects(raw);
+  const projects = parseProjects(raw.get<unknown[]>("projects", []));
   const refreshMinutes = raw.get<number>("refreshIntervalMinutes", DEFAULT_REFRESH_MINUTES);
 
   return {
@@ -41,53 +37,6 @@ export function loadConfig(): ExtensionConfig {
     language: raw.get<Language>("language", "auto"),
     skipSslVerification: raw.get<boolean>("skipSslVerification", false),
   };
-}
-
-function normalizeProjects(raw: vscode.WorkspaceConfiguration): ProjectConfig[] {
-  const rawProjects = raw.get<unknown[]>("projects", []);
-  if (!Array.isArray(rawProjects)) return [];
-  return rawProjects.map(parseProjectEntry).filter((p): p is ProjectConfig => p !== null);
-}
-
-function parseProjectEntry(entry: unknown): ProjectConfig | null {
-  if (!entry || typeof entry !== "object") {
-    return null;
-  }
-  const obj = entry as Record<string, unknown>;
-  const projectId = typeof obj.projectId === "string" ? obj.projectId.trim() : "";
-  if (!projectId) {
-    return null;
-  }
-  const datasetId =
-    typeof obj.datasetId === "string" && obj.datasetId.trim() !== ""
-      ? obj.datasetId.trim()
-      : DEFAULT_DATASET_ID;
-  const credentialsPath =
-    typeof obj.credentialsPath === "string" && obj.credentialsPath.trim() !== ""
-      ? obj.credentialsPath.trim()
-      : undefined;
-  const label =
-    typeof obj.label === "string" && obj.label.trim() !== "" ? obj.label.trim() : projectId;
-  return { projectId, datasetId, credentialsPath, label };
-}
-
-/**
- * 設定の単純な同一性チェック。
- * projects が変わったかどうかで BillingService を作り直すかを判断するために使う。
- */
-export function projectsEqual(a: ProjectConfig[], b: ProjectConfig[]): boolean {
-  if (a.length !== b.length) {
-    return false;
-  }
-  return a.every((p, i) => {
-    const q = b[i];
-    return (
-      p.projectId === q.projectId &&
-      p.datasetId === q.datasetId &&
-      p.credentialsPath === q.credentialsPath &&
-      p.label === q.label
-    );
-  });
 }
 
 /**

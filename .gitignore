@@ -9,15 +9,18 @@ release/
 *.vsix
 
 # Credentials (VERY IMPORTANT!)
-*.json
-!package.json
-!tsconfig.json
+# サービスアカウント鍵などの認証 JSON を誤コミットしないための除外
+*service-account*.json
+*service_account*.json
+*credentials*.json
+*-key.json
 
 # macOS
 .DS_Store
 
 # Agent config
 .agent/
+.claude/
 
 # Environment
 .env

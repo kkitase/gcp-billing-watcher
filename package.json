@@ -2,7 +2,7 @@
   "name": "gcp-billing-watcher",
   "displayName": "Google Cloud Billing Watcher",
   "description": "Display Google Cloud billing status (current month, annual total, etc.) in real-time in the status bar.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publisher": "kimisan",
   "license": "MIT",
   "engines": {
@@ -67,7 +67,7 @@
               "credentialsPath": {
                 "type": "string",
                 "default": "",
-                "description": "Path to service account JSON key file (uses ADC if omitted)."
+                "description": "Path to a service account JSON key, or an ADC file (e.g. ~/.config/gcloud/application_default_credentials.json) to pin this project to a specific account. ~ is expanded. Uses the default ADC if omitted."
               },
               "label": {
                 "type": "string",

@@ -27,6 +27,7 @@ export interface Labels {
   authRequiredTooltip: string;
   authNotificationReauth: string;
   authNotificationMissing: string;
+  authNotificationFileMissing: string;
   authActionRunInTerminal: string;
   authActionCopyCommand: string;
   authActionOpenHelp: string;
@@ -85,6 +86,8 @@ const JA: Labels = {
     "Google Cloud の再認証が必要です（RAPT 失効）。`gcloud auth application-default login` を実行してください。",
   authNotificationMissing:
     "Google Cloud の認証情報が読み込めません。`gcloud auth application-default login` を実行してください。",
+  authNotificationFileMissing:
+    "指定した認証ファイル (credentialsPath) が見つかりません。設定のパスを確認するか、`gcloud auth application-default login` を実行してください。",
   authActionRunInTerminal: "ターミナルで実行",
   authActionCopyCommand: "コマンドをコピー",
   authActionOpenHelp: "ヘルプを開く",
@@ -140,6 +143,8 @@ const EN: Labels = {
     "Google Cloud reauthentication required (RAPT expired). Run `gcloud auth application-default login`.",
   authNotificationMissing:
     "Google Cloud credentials could not be loaded. Run `gcloud auth application-default login`.",
+  authNotificationFileMissing:
+    "The specified credentials file (credentialsPath) was not found. Check the configured path or run `gcloud auth application-default login`.",
   authActionRunInTerminal: "Run in Terminal",
   authActionCopyCommand: "Copy Command",
   authActionOpenHelp: "Open Help",
